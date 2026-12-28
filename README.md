@@ -26,12 +26,12 @@ Dokumentasi praktikum mingguan mata kuliah Pemrograman Mobile, Jurusan Teknologi
 | 07 | Clean Architecture | Selesai | [`07-...`](07-week-7-clean-architecture) |
 | 08 | Mid Project Review & Code Review | Selesai | [`08-...`](08-week-8-mid-project-review) |
 | 09 | AI-assisted Development / Vibe Coding | Selesai | [`09-...`](09-week-9-ai-assisted-development) |
-| 10 | AI Feature Integration | Belum mulai | [`10-...`](10-week-10-ai-feature-integration) |
-| 11 | Performance Optimization | Belum mulai | [`11-...`](11-week-11-performance-optimization) |
-| 12 | Testing & Quality Assurance | Belum mulai | [`12-...`](12-week-12-testing-quality-assurance) |
-| 13 | CI/CD & Automation | Belum mulai | [`13-...`](13-week-13-ci-cd-automation) |
-| 14 | Deployment & Monitoring | Belum mulai | [`14-...`](14-week-14-deployment-monitoring) |
-| 15 | Secure Mobile Development | Belum mulai | [`15-...`](15-week-15-secure-mobile-development) |
+| 10 | AI Feature Integration | Selesai | [`10-...`](10-week-10-ai-feature-integration) |
+| 11 | Performance Optimization | Selesai | [`11-...`](11-week-11-performance-optimization) |
+| 12 | Testing & Quality Assurance | Selesai | [`12-...`](12-week-12-testing-quality-assurance) |
+| 13 | CI/CD & Automation | Selesai | [`13-...`](13-week-13-ci-cd-automation) |
+| 14 | Deployment & Monitoring | Selesai | [`14-...`](14-week-14-deployment-monitoring) |
+| 15 | Secure Mobile Development | Selesai | [`15-...`](15-week-15-secure-mobile-development) |
 | 16 | Final Project Expo | Belum mulai | [`16-...`](16-week-16-final-project-expo) |
 
 ## Minggu yang Sudah Selesai
@@ -117,6 +117,65 @@ Detail: [`08-.../README.md`](08-week-8-mid-project-review/README.md)
 - `flutter analyze` bersih, 31 test lulus; prompt + keputusan di `docs/ai-log.md`.
 
 Detail: [`09-.../README.md`](09-week-9-ai-assisted-development/README.md)
+
+### Minggu 10 — AI Feature Integration
+
+- Asisten AI Kampus (chat) di `/asisten-ai`: Gemini REST via Dio, API key di `FlutterSecureStorage`, tidak pernah di-hardcode.
+- Privasi di domain (`AskCampusAssistant.sanitizePii`): NIK 16 digit & nomor HP disensor sebelum prompt dikirim; konteks hanya judul/isi pengumuman.
+- Fallback lokal deterministik + `MaterialBanner` saat offline/error/API key kosong; cache respons, batas prompt 300 karakter, kuota 20 request/sesi.
+- `flutter analyze` bersih, 38 test lulus; prompt dan keputusan di `docs/ai-log.md`.
+
+Detail: [`10-.../README.md`](10-week-10-ai-feature-integration/README.md)
+
+### Minggu 11 — Performance Optimization
+
+- Optimasi `campus_notify` dengan 4 teknik: Riverpod `select` + `Consumer` terbatas (3 halaman), ekstrak widget + `const`, `RepaintBoundary` + `ValueKey` per item, dan cache repository.
+- Bukti mekanisme lewat test deterministik: halaman lama membangun ulang `Scaffold` tiap ketikan, versi optimasi tidak — dihitung dari `build()`, bukan dari waktu.
+- Pengukuran A/B dua build (baseline pra-optimasi vs optimasi) memakai Playwright + CDP di web Chrome: `nav-list` −3,0%…−8,6% biaya script, `search` +6,2%…+7,5% (2 batch konsisten).
+- Hasil jujur: **perbaikan waktu tidak terbukti** — selisih 2–8% berada di dalam noise mesin yang dimuat proses latar ±35% CPU; yang terbukti adalah menyusutnya scope rebuild. Keterbatasan (tanpa emulator → Flame Chart DevTools tidak tersedia) didokumentasikan.
+- `flutter analyze` bersih, 44 test lulus; laporan lengkap di `docs/performance-report.md`.
+
+Detail: [`11-.../README.md`](11-week-11-performance-optimization/README.md)
+
+### Minggu 12 — Testing & Quality Assurance
+
+- Menambah 15 test QA baru (11 unit, 4 widget) plus 1 skenario integration test alur login → cari → detail di `campus_notify`; total **59 test unit/widget lulus**.
+- Menemukan dan memperbaiki bug nyata lewat test widget: `TextEditingController` dipakai setelah di-dispose pada dialog API key; dialog dijadikan `StatefulWidget` yang memiliki controller sendiri.
+- Coverage `flutter test --coverage`: **627/762 baris = 82,3%**; `flutter analyze` bersih dan `dart format` 0 file berubah.
+- Integration test sudah ditulis dan lolos analisis, tetapi **belum dapat dieksekusi** karena tidak ada perangkat/emulator Android (Chrome/Edge tidak mendukung integration test); kendala dan perintahnya didokumentasikan jujur.
+- Laporan lengkap skenario, bug, coverage, dan temuan belum terselesaikan: `docs/testing-report.md`.
+
+Detail: [`12-.../README.md`](12-week-12-testing-quality-assurance/README.md)
+
+### Minggu 13 — CI/CD & Automation
+
+- Menambah workflow GitHub Actions `flutter-ci.yml`: `permissions: contents: read`, concurrency, format, `flutter analyze --fatal-infos`, `flutter test --coverage`, build APK + AAB, dan upload artefak `android-builds`/`coverage-lcov` (retensi 7 hari).
+- Versi kandidat dinaikkan `1.0.0+1` → **`1.1.0+2`** dengan `pubspec.yaml` sebagai satu-satunya sumber versi; tag `v1.1.0` belum dibuat karena tidak ada commit/push.
+- Eksekusi ekuivalen lokal berhasil: format 0 perubahan, analyze bersih, **59 test lulus**, coverage 82,3%, APK **50,0 MB** dan AAB **50,0 MB** (SHA-256 dicatat).
+- Build Android pertama gagal dan diperbaiki: AGP `9.1.0` → `9.1.1` (minimum Flutter 3.50.3) dan core library desugaring untuk `flutter_local_notifications`.
+- Workflow belum dijalankan di GitHub karena instruksi melarang commit/push dan folder app di-ignore; bukti lokal serta risiko signing/secrets didokumentasikan jujur.
+
+Detail: [`13-.../README.md`](13-week-13-ci-cd-automation/README.md)
+
+### Minggu 14 — Deployment & Monitoring
+
+- Menyiapkan kandidat beta `1.1.0+3` dengan AAB dan APK release; build lokal berhasil (AAB 51,5 MiB, APK 50,7 MiB, SHA-256 dicatat) dan metadata `versionCode=3`, `versionName=1.1.0` terverifikasi.
+- Telemetry ramah privasi: allowlist event (`screen_view`, `auth_login`, `beta_feedback_sent`), redaksi email/NIK/HP/URL/token, handler error global, adapter Firebase Analytics/Crashlytics, dan halaman demo `/telemetry`.
+- Menambah izin `INTERNET` dan menghapus izin Advertising ID (`AD_ID`, `ACCESS_ADSERVICES_*`) dari manifest release; diverifikasi via `aapt`.
+- Pemeriksaan final: format 55 file (0 berubah), analyze bersih, **67 test lulus**, coverage **82,4%**.
+- Distribusi Play Console/Firebase App Distribution, verifikasi dashboard, dan uji perangkat Android **belum dijalankan** karena layanan/perangkat tidak tersedia; rencana, keputusan menahan ekspansi, dan keterbatasan didokumentasikan.
+
+Detail: [`14-.../README.md`](14-week-14-deployment-monitoring/README.md)
+
+### Minggu 15 — Secure Mobile Development
+
+- Menambahkan kebijakan keamanan terpusat (`SecurityPolicy`, `SecurityInterceptor`, `hardenDio`): validasi email/password/API key, HTTPS + allowlist host + redirect mati + tanpa userinfo, sanitasi rute deep link, serta mekanisme certificate pinning SHA-256 leaf certificate (diisi lewat `--dart-define`; default kosong dan dilaporkan `Terbatas`).
+- Hardening Android: `allowBackup=false`, `fullBackupContent=false`, `usesCleartextTraffic=false`, `network_security_config` menolak cleartext, dan `FLAG_SECURE` di `MainActivity` + MethodChannel; API key Gemini dikirim lewat header, bukan URL.
+- Menambahkan halaman Pusat Keamanan `/keamanan` beserta tombol di beranda, 18 test keamanan, skrip `security-checks.ps1` dan `verify-artifacts.ps1`.
+- Versi naik ke `1.2.0+4`; build release APK/AAB dengan obfuscation + symbols berhasil (APK 47,83 MiB, AAB 48,59 MiB, SHA-256 dicatat, `versionCode=4`), metadata/manifest/izin terverifikasi; format 63 file (0 berubah), analyze bersih, **85 test lulus**, coverage **83,9%**.
+- Keterbatasan: pin produksi, uji perangkat `FLAG_SECURE`, backend nyata, dan signing produksi belum tersedia; build masih memakai debug signing key dan dilaporkan jujur.
+
+Detail: [`15-.../README.md`](15-week-15-secure-mobile-development/README.md)
 
 ## Cara Menjalankan
 

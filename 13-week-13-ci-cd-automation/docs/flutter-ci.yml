@@ -1,0 +1,92 @@
+name: Flutter CI
+
+# Pipeline: cek kualitas -> test + coverage -> build artefak Android.
+# File ini berada di root project Flutter (`campus_notify/.github/workflows/`).
+on:
+  push:
+    branches: [main]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# CI hanya membaca repository; tidak ada izin tulis yang dibutuhkan.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Ambil dependency
+        run: flutter pub get
+
+      - name: Tulis metadata build
+        run: |
+          VERSION="$(sed -n 's/^version: //p' pubspec.yaml)"
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "ref=${GITHUB_REF_NAME}"
+            echo "event=${GITHUB_EVENT_NAME}"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "version=${VERSION}"
+            echo "flutter=3.50.3"
+          } > build-info.txt
+
+      # Gagal bila ada file Dart yang belum diformat (bukan auto-commit).
+      - name: Cek format
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
+
+      - name: Analisis statis
+        run: flutter analyze --fatal-infos
+
+      - name: Jalankan test dengan coverage
+        run: flutter test --coverage
+
+      - name: Simpan laporan coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Build APK release
+        run: flutter build apk --release
+
+      - name: Build AAB release
+        run: flutter build appbundle --release
+
+      # Artefak dapat diunduh dari tab Actions pada halaman run workflow.
+      - name: Unggah APK dan AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-builds
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+            build-info.txt
+          if-no-files-found: error
+          retention-days: 7
