@@ -32,17 +32,14 @@ class _FakeAuthRepository implements AuthRepository {
   @override
   Future<({String? access, Failure? failure})> refresh(
     String refreshToken,
-  ) async =>
-      (access: 'x', failure: null);
+  ) async => (access: 'x', failure: null);
 }
 
 void main() {
   test('Login meneruskan sesi dari repository', () async {
     final repo = _FakeAuthRepository();
-    final result = await Login(repo).call(
-      email: 'aryan@student.polinema.ac.id',
-      password: 'rahasia123',
-    );
+    final result = await Login(repo)
+        .call(email: 'aryan@student.polinema.ac.id', password: 'rahasia123');
     expect(result.failure, isNull);
     expect(result.session!.access, 'a1');
     expect(repo.loginCalls, 1);
@@ -59,10 +56,8 @@ void main() {
 
   test('Login meneruskan failure repository tanpa melempar', () async {
     final repo = _FakeAuthRepository(fail: true);
-    final result = await Login(repo).call(
-      email: 'a@b.c',
-      password: 'rahasia123',
-    );
+    final result = await Login(repo)
+        .call(email: 'a@b.c', password: 'rahasia123');
     expect(result.session, isNull);
     expect(result.failure, isA<AuthFailure>());
     expect(result.failure!.message, contains('Backend menolak'));

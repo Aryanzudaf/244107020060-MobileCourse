@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -53,9 +53,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 onTap: () {
                   ref.read(pushUiProvider.notifier).dismissBanner();
                   // Tujuan dari payload notifikasi (bukan hard-code).
-                  context.go(
-                    push.bannerRoute ?? AppRoutes.announcement('3'),
-                  );
+                  context.go(push.bannerRoute ?? AppRoutes.announcement('3'));
                 },
               ),
             ),
@@ -84,6 +82,12 @@ class _HomePageState extends ConsumerState<HomePage> {
           FilledButton(
             onPressed: () => context.go(AppRoutes.announcement('3')),
             child: const Text('Buka pengumuman 3'),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => context.go(AppRoutes.announcementList),
+            icon: const Icon(Icons.search),
+            label: const Text('Cari pengumuman'),
           ),
         ],
       ),

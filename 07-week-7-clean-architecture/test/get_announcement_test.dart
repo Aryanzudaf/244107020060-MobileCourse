@@ -23,6 +23,19 @@ class FakeAnnouncementRepository implements AnnouncementRepository {
     }
     return (announcement: item, failure: null);
   }
+
+  @override
+  Future<({List<Announcement>? items, Failure? failure})>
+  listAnnouncements() async {
+    if (fail) {
+      return (items: null, failure: const LocalFailure('db locked (simulasi)'));
+    }
+    final current = item;
+    return (
+      items: current == null ? <Announcement>[] : <Announcement>[current],
+      failure: null,
+    );
+  }
 }
 
 void main() {
@@ -48,10 +61,13 @@ void main() {
     expect(result.failure!.message, contains('db locked'));
   });
 
-  test('GetAnnouncement menolak id kosong tanpa menyentuh repository', () async {
-    final repo = FakeAnnouncementRepository(item: sample);
-    final result = await GetAnnouncement(repo)('   ');
-    expect(result.announcement, isNull);
-    expect(result.failure, isA<NotFoundFailure>());
-  });
+  test(
+    'GetAnnouncement menolak id kosong tanpa menyentuh repository',
+    () async {
+      final repo = FakeAnnouncementRepository(item: sample);
+      final result = await GetAnnouncement(repo)('   ');
+      expect(result.announcement, isNull);
+      expect(result.failure, isA<NotFoundFailure>());
+    },
+  );
 }

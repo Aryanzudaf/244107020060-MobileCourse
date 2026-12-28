@@ -67,7 +67,7 @@ Tanpa package DI tambahan — Riverpod cukup.
 │               │            fake_push_service
 │               └── presentation/  providers/push_providers · pages/home_page
 ├── lib/                        # salinan kode final (untuk portofolio)
-├── test/                       # salinan test final (21 test)
+├── test/                       # salinan test final (24 test setelah review Minggu 8)
 ├── docs/ai-challenge.md        # prompt, tabel usulan-vs-keputusan, grep
 ├── screenshots/                # before (minggu 6) & after (refactor)
 └── README.md
@@ -101,6 +101,21 @@ rg "import 'package:flutter|import 'package:dio|import 'package:sqflite|import '
 # 3. Static analysis + test
 flutter analyze → No issues found!
 flutter test    → 00:03 +21: All tests passed!
+```
+
+## Tindak lanjut setelah review Minggu 8
+
+Kode di folder ini **berubah** setelah di-review pada Minggu 8: migrasi
+`flutter/material.dart` → `material_ui` (SDK 3.50), `dart format`
+dirapikan, plus empat perbaikan (push service di jalur produksi,
+`initLocalNotifications()`, `onTokenRefresh` di-cancel, guard domain).
+Jumlah test menjadi **24**. Rincian temuan dan alasannya ada di
+[`08-week-8-mid-project-review/docs/review-checklist.md`](../08-week-8-mid-project-review/docs/review-checklist.md).
+
+```text
+flutter analyze  → No issues found!
+dart format      → 0 changed
+flutter test     → 00:06 +24: All tests passed!
 ```
 
 ## Fitur utama

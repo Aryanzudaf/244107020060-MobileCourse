@@ -5,7 +5,7 @@ import '../domain/repositories/session_store.dart';
 /// Produksi: token disimpan di Keychain (iOS) / Keystore (Android).
 class SecureSessionStore implements SessionStore {
   SecureSessionStore([FlutterSecureStorage? storage])
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 

@@ -4,7 +4,7 @@ import 'package:campus_notify/features/auth/presentation/providers/auth_provider
 import 'package:campus_notify/features/push/data/fake_push_service.dart';
 import 'package:campus_notify/features/push/presentation/providers/push_providers.dart';
 import 'package:campus_notify/main.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,9 +58,7 @@ class _SeedLoginState extends ConsumerState<_SeedLogin> {
 }
 
 void main() {
-  testWidgets('login menampilkan error untuk kredensial buruk', (
-    tester,
-  ) async {
+  testWidgets('login menampilkan error untuk kredensial buruk', (tester) async {
     await tester.pumpWidget(_demoScope(loggedIn: false));
     await tester.pumpAndSettle();
 
@@ -93,9 +91,7 @@ void main() {
     final container = ProviderScope.containerOf(context, listen: false);
     container.read(pushUiProvider.notifier).setup();
     await tester.pumpAndSettle();
-    await container
-        .read(pushServiceProvider)
-        .simulateIncoming('/pengumuman/3');
+    await container.read(pushServiceProvider).simulateIncoming('/pengumuman/3');
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Jadwal kuliah berubah'), findsWidgets);

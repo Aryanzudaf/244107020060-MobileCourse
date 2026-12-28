@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/failures.dart';
@@ -82,10 +82,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 FilledButton(
                   onPressed: authAsync.isLoading
                       ? null
-                      : () => ref.read(authStateProvider.notifier).login(
-                            _email.text.trim(),
-                            _password.text,
-                          ),
+                      : () => ref
+                            .read(authStateProvider.notifier)
+                            .login(_email.text.trim(), _password.text),
                   child: const Text('Masuk'),
                 ),
               ],

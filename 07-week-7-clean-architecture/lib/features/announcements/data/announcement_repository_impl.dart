@@ -10,19 +10,22 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
     '1': Announcement(
       id: '1',
       title: 'Kuliah pengganti Senin',
-      body: 'Kuliah Pemrograman Mobile TI-3D pindah ke Selasa 10.00 di '
+      body:
+          'Kuliah Pemrograman Mobile TI-3D pindah ke Selasa 10.00 di '
           'Ruang B1.',
     ),
     '2': Announcement(
       id: '2',
       title: 'UTS Pemrograman Mobile',
-      body: 'UTS berlangsung 24 November 2026 di Laboratorium 3, dibawa '
+      body:
+          'UTS berlangsung 24 November 2026 di Laboratorium 3, dibawa '
           'laptop masing-masing.',
     ),
     '3': Announcement(
       id: '3',
       title: 'Jadwal kuliah berubah',
-      body: 'Kelas Pemrograman Mobile TI-3D pindah ke Ruang A2 jam 13.00. '
+      body:
+          'Kelas Pemrograman Mobile TI-3D pindah ke Ruang A2 jam 13.00. '
           'Halaman ini dibuka lewat deep link dari notifikasi.',
     ),
   };
@@ -39,5 +42,11 @@ class AnnouncementRepositoryImpl implements AnnouncementRepository {
       );
     }
     return (announcement: item, failure: null);
+  }
+
+  @override
+  Future<({List<Announcement>? items, Failure? failure})>
+  listAnnouncements() async {
+    return (items: _items.values.toList(), failure: null);
   }
 }

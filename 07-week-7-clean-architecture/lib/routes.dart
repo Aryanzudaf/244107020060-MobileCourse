@@ -2,6 +2,7 @@
 class AppRoutes {
   static const login = '/login';
   static const home = '/';
+  static const announcementList = '/pengumuman';
   static const announcementDetail = '/pengumuman/:id';
 
   static String announcement(String id) => '/pengumuman/$id';

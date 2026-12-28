@@ -86,5 +86,6 @@ class AuthNotifier extends AsyncNotifier<bool> {
   }
 }
 
-final authStateProvider =
-    AsyncNotifierProvider<AuthNotifier, bool>(AuthNotifier.new);
+final authStateProvider = AsyncNotifierProvider<AuthNotifier, bool>(
+  AuthNotifier.new,
+);

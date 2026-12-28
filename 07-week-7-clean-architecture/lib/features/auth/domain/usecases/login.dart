@@ -15,12 +15,15 @@ class Login {
     required String email,
     required String password,
   }) async {
-    if (!email.contains('@') || password.length < 6) {
+    // Normalisasi di domain: UI bukan satu-satunya pemanggil use case,
+    // jadi spasi di tepi email tidak boleh bergantung pada `trim()` widget.
+    final normalizedEmail = email.trim();
+    if (!normalizedEmail.contains('@') || password.length < 6) {
       return (
         session: null,
         failure: const AuthFailure('Email atau kata sandi tidak valid'),
       );
     }
-    return _repository.login(email: email, password: password);
+    return _repository.login(email: normalizedEmail, password: password);
   }
 }

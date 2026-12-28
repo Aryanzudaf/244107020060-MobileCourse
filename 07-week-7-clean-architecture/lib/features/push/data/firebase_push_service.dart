@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -12,6 +14,14 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('BG: ${message.messageId}');
 }
 
+/// Notifikasi yang membuka aplikasi dari state terminated -> rute deep link.
+/// `null` bila aplikasi dibuka normal (bukan dari notifikasi).
+Future<String?> initialRouteFromTerminated() async {
+  final message = await FirebaseMessaging.instance.getInitialMessage();
+  if (message == null) return null;
+  return routeFromMessage(message.data);
+}
+
 final _local = FlutterLocalNotificationsPlugin();
 
 /// Implementasi Firebase asli (perangkat). Semua panggilan aman bila
@@ -22,6 +32,10 @@ final _local = FlutterLocalNotificationsPlugin();
 /// bukan dicabangkan di kode demo.
 class FirebasePushService implements PushService {
   void Function(String title, String body, String route)? _onBanner;
+
+  /// Satu subscription saja: `setup()` bisa dipanggil ulang saat halaman
+  /// di-remount, dan `listen()` kedua akan mengirim token dua kali.
+  StreamSubscription<String>? _tokenSub;
 
   @override
   set onBanner(void Function(String title, String body, String route) handler) {
@@ -44,7 +58,9 @@ class FirebasePushService implements PushService {
     final token = await FirebaseMessaging.instance.getToken();
     if (token != null) await onToken(token);
     // 2. Token bisa basi (reinstall/clear data/rotasi) -> wajib pantau.
-    FirebaseMessaging.instance.onTokenRefresh.listen(onToken);
+    //    Batalkan subscription lama dulu agar tidak dobel.
+    await _tokenSub?.cancel();
+    _tokenSub = FirebaseMessaging.instance.onTokenRefresh.listen(onToken);
   }
 
   @override

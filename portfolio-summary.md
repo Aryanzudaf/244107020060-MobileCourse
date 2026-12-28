@@ -33,9 +33,22 @@ Ringkasan portofolio praktikum Pemrograman Mobile — Aryan Zuda F
   refactor `campus_notify` ke Clean Architecture feature-first
   (domain/data/presentation per fitur, interface + use case + DI
   Riverpod + `Failure`), tiga grep sterilitas nol hasil,
-  `flutter analyze` bersih + 20 test lolos.
+  `flutter analyze` bersih + 21 test lolos.
+
+- **Minggu 8** (`08-week-8-mid-project-review/`):
+  mid project review — audit Git + migrasi `material_ui`, gate
+  `dart format`/analyze/test, empat perbaikan dari review (push
+  produksi, notifikasi lokal, token subscription, guard domain),
+  plus `docs/ai-review-vs-keputusan.md`, template PR, dan `ci.yml`;
+  `flutter analyze` bersih + 24 test lolos.
+
+- **Minggu 9** (`09-week-9-ai-assisted-development/`):
+  fitur pencarian judul pengumuman + empty state (filter di domain,
+  query di Riverpod), verifikasi output AI via test merah → hijau,
+  halusinasi `contains(ignoreCase: true)` ditolak dengan bukti,
+  `flutter analyze` bersih + 31 test lolos.
 
 ## Berikutnya
 
-Minggu 8–16 mengikuti modul codelab. Folder dan `README.md`
+Minggu 10–16 mengikuti modul codelab. Folder dan `README.md`
 placeholder sudah disiapkan; diisi bertahap setiap minggu.

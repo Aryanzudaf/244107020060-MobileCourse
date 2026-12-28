@@ -1,9 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'features/announcements/presentation/pages/announcement_list_page.dart';
 import 'features/announcements/presentation/pages/announcement_page.dart';
 import 'features/auth/data/session_store_impl.dart';
 import 'features/auth/presentation/pages/login_page.dart';
@@ -25,18 +26,33 @@ import 'routes.dart';
 /// banner foreground otomatis untuk screenshot.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  var firebaseReady = false;
   try {
     await Firebase.initializeApp();
-    FirebaseMessaging.onBackgroundMessage(
-      firebaseMessagingBackgroundHandler,
-    );
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    firebaseReady = true;
   } catch (_) {
     debugPrint('Firebase tidak terkonfigurasi: mode demo.');
   }
 
   final demo = Uri.base.queryParameters['demo'];
   if (demo == null) {
-    runApp(const ProviderScope(child: CampusNotifyApp()));
+    // Jalur produksi: WAJIB override `pushServiceProvider`, kalau tidak
+    // beranda memanggil provider yang melempar UnimplementedError.
+    final push = FirebasePushService();
+    String? initialRoute;
+    if (firebaseReady) {
+      await initLocalNotifications();
+      push.listenForeground();
+      // Terminated: aplikasi dibuka dari notifikasi -> langsung ke detail.
+      initialRoute = await initialRouteFromTerminated();
+    }
+    runApp(
+      ProviderScope(
+        overrides: [pushServiceProvider.overrideWithValue(push)],
+        child: CampusNotifyApp(initialRoute: initialRoute),
+      ),
+    );
     return;
   }
   final store = MemorySessionStore();
@@ -55,7 +71,10 @@ Future<void> main() async {
 }
 
 class CampusNotifyApp extends ConsumerStatefulWidget {
-  const CampusNotifyApp({super.key});
+  const CampusNotifyApp({super.key, this.initialRoute});
+
+  /// Rute awal dari notifikasi (state terminated); `null` = beranda.
+  final String? initialRoute;
 
   @override
   ConsumerState<CampusNotifyApp> createState() => _CampusNotifyAppState();
@@ -73,7 +92,7 @@ class _CampusNotifyAppState extends ConsumerState<CampusNotifyApp> {
     if (_router == null || _loggedIn != loggedIn) {
       _loggedIn = loggedIn;
       _router = GoRouter(
-        initialLocation: AppRoutes.home,
+        initialLocation: widget.initialRoute ?? AppRoutes.home,
         redirect: (context, state) {
           final goingLogin = state.matchedLocation == AppRoutes.login;
           if (!loggedIn && !goingLogin) return AppRoutes.login;
@@ -92,10 +111,13 @@ class _CampusNotifyAppState extends ConsumerState<CampusNotifyApp> {
             ),
           ),
           GoRoute(
+            path: AppRoutes.announcementList,
+            builder: (context, state) => const AnnouncementListPage(),
+          ),
+          GoRoute(
             path: AppRoutes.announcementDetail,
-            builder: (context, state) => AnnouncementPage(
-              id: state.pathParameters['id'] ?? '',
-            ),
+            builder: (context, state) =>
+                AnnouncementPage(id: state.pathParameters['id'] ?? ''),
           ),
         ],
       );

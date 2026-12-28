@@ -1,0 +1,34 @@
+name: ci
+
+# Gate mesin sebelum PR dibaca manusia: format, analyze, test.
+# Simpan file ini di root repository aplikasi (`campus_notify/.github/workflows/ci.yml`),
+# bukan di root repository portfolio ini — folder project di-ignore Git.
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+
+      - name: Ambil dependency
+        run: flutter pub get
+
+      # Gagal bila ada file yang belum diformat (bukan auto-commit).
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test

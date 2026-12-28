@@ -86,9 +86,13 @@ void main() {
     );
     dio.httpClientAdapter = _StubAdapter([
       (o) => ResponseBody.fromString('unauthorized', 401),
-      (o) => ResponseBody.fromString('{"ok":true}', 200, headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      }),
+      (o) => ResponseBody.fromString(
+        '{"ok":true}',
+        200,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      ),
     ]);
 
     final res = await dio.get('/data');
@@ -96,24 +100,27 @@ void main() {
     expect(await store.readAccess(), isNotNull);
   });
 
-  test('refresh ditolak -> sesi dibersihkan + onRefreshFailed dipanggil', () async {
-    final store = MemorySessionStore();
-    await store.save(access: 'basi', refresh: 'refresh-mati');
-    var loggedOut = false;
-    final dio = buildApiClient(
-      store,
-      AuthRepositoryMock(),
-      baseUrl: 'https://tes.test',
-      onRefreshFailed: () async => loggedOut = true,
-    );
-    dio.httpClientAdapter = _StubAdapter([
-      (o) => ResponseBody.fromString('unauthorized', 401),
-    ]);
+  test(
+    'refresh ditolak -> sesi dibersihkan + onRefreshFailed dipanggil',
+    () async {
+      final store = MemorySessionStore();
+      await store.save(access: 'basi', refresh: 'refresh-mati');
+      var loggedOut = false;
+      final dio = buildApiClient(
+        store,
+        AuthRepositoryMock(),
+        baseUrl: 'https://tes.test',
+        onRefreshFailed: () async => loggedOut = true,
+      );
+      dio.httpClientAdapter = _StubAdapter([
+        (o) => ResponseBody.fromString('unauthorized', 401),
+      ]);
 
-    await expectLater(dio.get('/data'), throwsA(isA<DioException>()));
-    expect(await store.readAccess(), isNull);
-    expect(loggedOut, isTrue);
-  });
+      await expectLater(dio.get('/data'), throwsA(isA<DioException>()));
+      expect(await store.readAccess(), isNull);
+      expect(loggedOut, isTrue);
+    },
+  );
 }
 
 class _OkRefreshAuth implements AuthRepository {
@@ -122,14 +129,10 @@ class _OkRefreshAuth implements AuthRepository {
     required String email,
     required String password,
   }) async =>
-      (
-        session: null,
-        failure: const AuthFailure('tidak dipakai di test ini'),
-      );
+      (session: null, failure: const AuthFailure('tidak dipakai di test ini'));
 
   @override
   Future<({String? access, Failure? failure})> refresh(
     String refreshToken,
-  ) async =>
-      (access: 'baru-123', failure: null);
+  ) async => (access: 'baru-123', failure: null);
 }
